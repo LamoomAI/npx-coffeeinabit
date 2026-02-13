@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>coffeeinabit - Login</title>
+    <link rel="icon" type="image/png" href="/images/favicon.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="/styles.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container-fluid vh-100 d-flex align-items-center justify-content-center">
+        <div class="row w-100 justify-content-center">
+            <div class="col-md-6 col-lg-4">
+                <div class="glass-card">
+                    <div class="text-center mb-4">
+                        <h1 class="h3 mb-3 fw-bold" style="color: #ffffff;">
+                            <img src="/images/fav_clear.png" alt="coffeeinabit" style="width: 75px; height: 75px; margin-bottom: 8px; vertical-align: middle;">
+                            coffeeinabit
+                        </h1>
+                        <p class="text-muted">Sign in to your account to continue</p>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button id="loginButton" class="glass-button btn-primary" onclick="loginToCloud()">
+                            <i class="bi bi-cloud-arrow-up me-2"></i>
+                            Login to coffeeinabit Cloud
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const loginButton = document.getElementById('loginButton');
+        const toastContainer = document.getElementById('toastContainer');
+
+        async function checkAuthStatus() {
+            try {
+                const response = await fetch('/auth/status');
+                const data = await response.json();
+                
+                if (data.authenticated) {
+                    window.location.href = '/dashboard';
+                }
+            } catch (error) {
+                console.error('Error checking auth status:', error);
+            }
+        }
+
+        function loginToCloud() {
+            loginButton.disabled = true;
+            loginButton.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Redirecting...';
+            window.location.href = '/auth/login';
+        }
+
+        function showAlert(type, message) {
+            const icons = {
+                success: 'bi-check-circle-fill',
+                error: 'bi-exclamation-circle-fill',
+                info: 'bi-info-circle-fill',
+                warning: 'bi-exclamation-triangle-fill'
+            };
+
+            const titles = {
+                success: 'Success',
+                error: 'Error',
+                info: 'Info',
+                warning: 'Warning'
+            };
+
+            const toastId = 'toast-' + Date.now();
+            const toast = document.createElement('div');
+            toast.className = `toast-notification ${type}`;
+            toast.id = toastId;
+            toast.innerHTML = `
+                <i class="bi ${icons[type] || icons.info} toast-icon"></i>
+                <div class="toast-content">
+                    <strong>${titles[type] || titles.info}</strong>
+                    <p>${message}</p>
+                </div>
+                <button class="toast-close" onclick="removeToast('${toastId}')">
+                    <i class="bi bi-x"></i>
+                </button>
+            `;
+
+            toastContainer.appendChild(toast);
+
+            setTimeout(() => {
+                removeToast(toastId);
+            }, 6000);
+        }
+
+        function removeToast(toastId) {
+            const toast = document.getElementById(toastId);
+            if (toast) {
+                toast.classList.add('removing');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }
+        }
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const loginStatus = urlParams.get('login');
+        const errorMessage = urlParams.get('error');
+
+        if (loginStatus === 'success') {
+            showAlert('success', 'Successfully logged in! Redirecting to dashboard...');
+            setTimeout(() => {
+                window.location.href = '/dashboard';
+            }, 2000);
+        } else if (errorMessage) {
+            showAlert('error', `Login failed: ${decodeURIComponent(errorMessage)}`);
+            history.replaceState({}, document.title, window.location.pathname);
+        }
+
+        checkAuthStatus();
+    </script>
+</body>
+</html>

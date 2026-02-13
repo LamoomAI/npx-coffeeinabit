@@ -1,0 +1,13 @@
+node_modules/
+credentials/
+context/
+.env
+*.log
+package-lock.json
+
+# Test artifacts
+test/debug_snapshots/
+test/*.html
+test/*.png
+test/*.json
+

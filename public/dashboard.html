@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>coffeeinabit - Dashboard</title>
+    <link rel="icon" type="image/png" href="/images/favicon.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="/styles.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg glass-navbar">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="#">
+                <img src="/images/fav_clear.png" alt="coffeeinabit" style="width: 35px; height: 35px; margin-bottom: 7px; vertical-align: middle;">
+                coffeeinabit
+            </a>
+            <div class="navbar-nav ms-auto">
+                <div class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle me-2"></i>
+                        <span>Profile</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end glass-dropdown" style="min-width: 250px;">
+                        <li class="px-3 py-2">
+                            <small class="text-muted d-block mb-1">Signed in as</small>
+                            <strong id="userEmail" class="d-block text-truncate" style="max-width: 220px;">Loading...</strong>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li class="px-3 py-2">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-browser-chrome me-2"></i>
+                                    <span>Keep Browser</span>
+                                </div>
+                                <div class="form-check form-switch mb-0">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="keepBrowserToggle" onchange="toggleKeepBrowser()">
+                                </div>
+                            </div>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="#" onclick="logout()">
+                            <i class="bi bi-box-arrow-right me-2"></i>Logout
+                        </a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid py-4">
+        <div class="row">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="d-flex align-items-center gap-3 flex-wrap">
+                        <button id="startAutomationBtn" class="glass-button btn-primary" onclick="startAutomation()">
+                            <i class="bi bi-play-fill me-2"></i>
+                            Start Automation
+                        </button>
+                        <button id="stopAutomationBtn" class="glass-button btn-danger" onclick="stopAutomation()" disabled title="Stop the running automation">
+                            <i class="bi bi-stop-fill me-2"></i>
+                            Stop Automation
+                        </button>
+                        <button id="clearCookiesBtn" class="glass-button btn-warning" onclick="clearCookies()" title="Delete all browser cookies and session data">
+                            <i class="bi bi-trash me-2"></i>
+                            Clear Cookies
+                        </button>
+                        <a href="https://cloud.coffeeinabit.com/actions" target="_blank" rel="noopener noreferrer" class="glass-button">
+                            <i class="bi bi-lightning-charge-fill me-2"></i>
+                            Next Actions
+                        </a>
+                        <a href="https://cloud.coffeeinabit.com/history-actions?page=1" target="_blank" rel="noopener noreferrer" class="glass-button">
+                            <i class="bi bi-clock-history me-2"></i>
+                            History Actions
+                        </a>
+                        <a href="https://cloud.coffeeinabit.com/profile" target="_blank" rel="noopener noreferrer" class="glass-button">
+                            <i class="bi bi-person-lines-fill me-2"></i>
+                            Profile
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Browser State Container -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="glass-card">
+                            <div class="card-header mb-3">
+                                <h5 class="card-title mb-0">
+                                    <i class="bi bi-browser-chrome me-2"></i>
+                                    Browser State
+                                </h5>
+                            </div>
+                            <div class="mb-3">
+                                <div class="d-flex align-items-center gap-3 flex-wrap">
+                                    <span id="automationStatus" class="glass-badge">Idle</span>
+                                    <span id="currentActionBadge" class="glass-badge" style="display: none;"></span>
+                                </div>
+                            </div>
+                            <div>
+                                <div id="browserStateContainer">
+                                    <div class="text-center text-muted py-4">
+                                        <i class="bi bi-browser-chrome fs-1 d-block mb-3" style="color: rgba(255, 255, 255, 0.7);"></i>
+                                        <p class="mb-0">Click "Start Automation" to launch the browser</p>
+                                    </div>
+                                </div>
+                                <div id="screenshotContainer" style="display: none;">
+                                    <button class="btn-link text-decoration-none p-0 mb-3 d-flex align-items-center" onclick="toggleBrowserView()" id="browserViewToggle">
+                                        <i class="bi bi-chevron-right me-2" id="browserViewChevron"></i>
+                                        <span>Show live browser view</span>
+                                    </button>
+                                    <div id="browserViewContent" style="display: none;">
+                                        <div class="d-flex justify-content-between align-items-center mb-3">
+                                            <small class="text-muted" id="screenshotTimestamp">Last updated: --</small>
+                                        </div>
+                                        <div class="text-center">
+                                            <img id="browserScreenshot" class="img-fluid border rounded shadow-sm" style="max-width: 100%; max-height: 400px; object-fit: contain;" alt="Browser Screenshot">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-12">
+                        <div class="glass-card">
+                            <div class="card-header mb-3">
+                                <h5 class="card-title mb-0">
+                                    <i class="bi bi-info-circle me-2"></i>
+                                    Account Information
+                                </h5>
+                            </div>
+                            <div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p><strong>Email:</strong> <span id="userEmailInfo">Loading...</span></p>
+                                        <p><strong>User ID:</strong> <span id="userId">Loading...</span></p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p><strong>Status:</strong> <span class="glass-badge">Active</span></p>
+                                        <p><strong>Last Login:</strong> <span id="lastLogin">Just now</span></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const userEmail = document.getElementById('userEmail');
+        const userEmailInfo = document.getElementById('userEmailInfo');
+        const userId = document.getElementById('userId');
+        const toastContainer = document.getElementById('toastContainer');
+        const startAutomationBtn = document.getElementById('startAutomationBtn');
+        const stopAutomationBtn = document.getElementById('stopAutomationBtn');
+        const automationStatus = document.getElementById('automationStatus');
+        const browserStateContainer = document.getElementById('browserStateContainer');
+
+        const socket = io();
+
+        function initializeKeepBrowser() {
+            const keepBrowserEnabled = localStorage.getItem('keepBrowser');
+            const keepBrowserToggle = document.getElementById('keepBrowserToggle');
+            
+            if (keepBrowserEnabled === null) {
+                localStorage.setItem('keepBrowser', 'false');
+                if (keepBrowserToggle) {
+                    keepBrowserToggle.checked = false;
+                }
+            } else if (keepBrowserToggle) {
+                keepBrowserToggle.checked = keepBrowserEnabled === 'true';
+            }
+        }
+
+        async function toggleKeepBrowser() {
+            const keepBrowserToggle = document.getElementById('keepBrowserToggle');
+            const isKeepBrowser = keepBrowserToggle.checked;
+            
+            localStorage.setItem('keepBrowser', isKeepBrowser.toString());
+            
+            // Check if automation is currently running (stop button enabled = running)
+            const isAutomationRunning = !stopAutomationBtn.disabled && startAutomationBtn.style.display === 'none';
+            
+            try {
+                const response = await fetch('/api/automation/settings', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        keepBrowser: isKeepBrowser
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    if (isKeepBrowser) {
+                        showAlert('success', 'Browser is now visible');
+                    } else {
+                        showAlert('success', 'Browser is now running in headless mode');
+                    }
+                    
+                    // If automation is running, restart it to fully reinitialize
+                    // This prevents indexedDB errors and ensures proper state restoration
+                    if (isAutomationRunning) {
+                        console.log('[Dashboard] Automation is running, restarting after browser visibility change...');
+                        showAlert('info', 'Restarting automation to apply browser setting...');
+                        
+                        // Wait a moment for the browser visibility update to complete
+                        await new Promise(resolve => setTimeout(resolve, 1000));
+                        
+                        // Stop automation first
+                        try {
+                            await fetch('/api/automation/stop', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json'
+                                }
+                            });
+                        } catch (stopError) {
+                            console.error('[Dashboard] Error stopping automation:', stopError);
+                        }
+                        
+                        // Wait a bit before restarting
+                        await new Promise(resolve => setTimeout(resolve, 500));
+                        
+                        // Restart automation with the new browser setting
+                        await startAutomation();
+                    }
+                } else {
+                    showAlert('error', data.error || 'Failed to update browser setting');
+                    keepBrowserToggle.checked = !isKeepBrowser;
+                    localStorage.setItem('keepBrowser', (!isKeepBrowser).toString());
+                }
+            } catch (error) {
+                showAlert('error', 'Error updating browser setting: ' + error.message);
+                keepBrowserToggle.checked = !isKeepBrowser;
+                localStorage.setItem('keepBrowser', (!isKeepBrowser).toString());
+            }
+        }
+
+        function toggleBrowserView() {
+            const browserViewContent = document.getElementById('browserViewContent');
+            const browserViewChevron = document.getElementById('browserViewChevron');
+            const browserViewToggle = document.getElementById('browserViewToggle');
+            
+            if (browserViewContent.style.display === 'none') {
+                browserViewContent.style.display = 'block';
+                browserViewChevron.classList.remove('bi-chevron-right');
+                browserViewChevron.classList.add('bi-chevron-down');
+                browserViewToggle.querySelector('span').textContent = 'Hide live browser view';
+            } else {
+                browserViewContent.style.display = 'none';
+                browserViewChevron.classList.remove('bi-chevron-down');
+                browserViewChevron.classList.add('bi-chevron-right');
+                browserViewToggle.querySelector('span').textContent = 'Show live browser view';
+            }
+        }
+
+        async function checkAuthStatus() {
+            try {
+                const response = await fetch('/auth/status');
+                const data = await response.json();
+                
+                if (!data.authenticated) {
+                    window.location.href = '/login';
+                    return;
+                }
+
+                if (data.user) {
+                    userEmail.textContent = data.user.email || 'User';
+                    userEmailInfo.textContent = data.user.email || 'Unknown';
+                    userId.textContent = data.user.userId || 'Unknown';
+                }
+                
+                // Auto-start automation for the logged-in user
+                await tryAutoStartForCurrentUser();
+            } catch (error) {
+                console.error('Error checking auth status:', error);
+                window.location.href = '/login';
+            }
+        }
+
+        async function tryAutoStartForCurrentUser() {
+            try {
+                // Check current automation status
+                const statusResponse = await fetch('/api/automation/status');
+                const statusData = await statusResponse.json();
+                
+                // If automation is already running, update UI accordingly
+                if (statusData.isRunning) {
+                    console.log('[Dashboard] Automation already running, updating UI');
+                    updateAutomationUI('running');
+                    return;
+                }
+                
+                // Automation not running - start it for the current user
+                console.log('[Dashboard] Auto-starting automation for logged-in user...');
+                await startAutomation();
+            } catch (error) {
+                console.error('[Dashboard] Error during auto-start check:', error);
+            }
+        }
+
+        async function logout() {
+            try {
+                const response = await fetch('/auth/logout', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    // Clear any localStorage data
+                    localStorage.removeItem('keepBrowser');
+                    
+                    // Redirect to login page
+                    window.location.href = '/login';
+                } else {
+                    showAlert('error', 'Logout failed. Please try again.');
+                }
+            } catch (error) {
+                showAlert('error', 'Logout failed: ' + error.message);
+            }
+        }
+
+        function showAlert(type, message) {
+            const icons = {
+                success: 'bi-check-circle-fill',
+                error: 'bi-exclamation-circle-fill',
+                info: 'bi-info-circle-fill',
+                warning: 'bi-exclamation-triangle-fill'
+            };
+
+            const titles = {
+                success: 'Success',
+                error: 'Error',
+                info: 'Info',
+                warning: 'Warning'
+            };
+
+            const toastId = 'toast-' + Date.now();
+            const toast = document.createElement('div');
+            toast.className = `toast-notification ${type}`;
+            toast.id = toastId;
+            toast.innerHTML = `
+                <i class="bi ${icons[type] || icons.info} toast-icon"></i>
+                <div class="toast-content">
+                    <strong>${titles[type] || titles.info}</strong>
+                    <p>${message}</p>
+                </div>
+                <button class="toast-close" onclick="removeToast('${toastId}')">
+                    <i class="bi bi-x"></i>
+                </button>
+            `;
+
+            toastContainer.appendChild(toast);
+
+            setTimeout(() => {
+                removeToast(toastId);
+            }, 6000);
+        }
+
+        function removeToast(toastId) {
+            const toast = document.getElementById(toastId);
+            if (toast) {
+                toast.classList.add('removing');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }
+        }
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const loginStatus = urlParams.get('login');
+
+        if (loginStatus === 'success') {
+            showAlert('success', 'Welcome back! You have successfully logged in.');
+            history.replaceState({}, document.title, window.location.pathname);
+        }
+
+        async function startAutomation() {
+            try {
+                startAutomationBtn.disabled = true;
+                startAutomationBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Starting...';
+                
+                const keepBrowser = localStorage.getItem('keepBrowser') === 'true';
+                
+                const response = await fetch('/api/automation/start', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        headless: !keepBrowser
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    showAlert('success', 'Automation started! Browser is launching...');
+                    updateAutomationUI('starting');
+                } else {
+                    showAlert('error', data.error || 'Failed to start automation');
+                    startAutomationBtn.disabled = false;
+                    startAutomationBtn.innerHTML = '<i class="bi bi-play-fill me-2"></i>Start Automation';
+                }
+            } catch (error) {
+                showAlert('error', 'Error starting automation: ' + error.message);
+                startAutomationBtn.disabled = false;
+                startAutomationBtn.innerHTML = '<i class="bi bi-play-fill me-2"></i>Start Automation';
+            }
+        }
+
+        async function clearCookies() {
+            if (!confirm('This will delete all browser cookies and session data. You will need to log into LinkedIn again. Continue?')) {
+                return;
+            }
+            const clearCookiesBtn = document.getElementById('clearCookiesBtn');
+            try {
+                clearCookiesBtn.disabled = true;
+                clearCookiesBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Clearing...';
+
+                const response = await fetch('/api/automation/clear-cookies', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('success', data.message);
+                    updateAutomationUI('stopped');
+                } else {
+                    showAlert('error', data.error || 'Failed to clear cookies');
+                }
+            } catch (error) {
+                showAlert('error', 'Error clearing cookies: ' + error.message);
+            } finally {
+                clearCookiesBtn.disabled = false;
+                clearCookiesBtn.innerHTML = '<i class="bi bi-trash me-2"></i>Clear Cookies';
+            }
+        }
+
+        async function stopAutomation() {
+            if (stopAutomationBtn.disabled) return;
+            try {
+                stopAutomationBtn.disabled = true;
+                stopAutomationBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Stopping...';
+                const response = await fetch('/api/automation/stop', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    showAlert('success', 'Automation stopped');
+                    updateAutomationUI('stopped');
+                } else {
+                    showAlert('error', data.error || 'Failed to stop automation');
+                    stopAutomationBtn.disabled = false;
+                    stopAutomationBtn.innerHTML = '<i class="bi bi-stop-fill me-2"></i>Stop Automation';
+                }
+            } catch (error) {
+                showAlert('error', 'Error stopping automation: ' + error.message);
+                stopAutomationBtn.disabled = false;
+                stopAutomationBtn.innerHTML = '<i class="bi bi-stop-fill me-2"></i>Stop Automation';
+            }
+        }
+
+        function updateAutomationUI(status) {
+            switch (status) {
+                case 'starting':
+                    automationStatus.textContent = 'Starting';
+                    automationStatus.style.display = 'inline-flex';
+                    startAutomationBtn.style.display = 'none';
+                    stopAutomationBtn.style.display = 'inline-flex';
+                    stopAutomationBtn.disabled = false;
+                    break;
+                case 'running':
+                    automationStatus.textContent = 'Running';
+                    automationStatus.style.display = 'inline-flex';
+                    stopAutomationBtn.disabled = false;
+                    break;
+                case 'manual_login_needed':
+                    automationStatus.textContent = 'Manual Login Required';
+                    automationStatus.style.display = 'inline-flex';
+                    stopAutomationBtn.disabled = false;
+                    updateBrowserState('Opening browser for manual login...', 'https://www.linkedin.com/login');
+                    showAlert('warning', 'Manual login needed. Browser will open for you to login.');
+                    break;
+                case 'waiting_for_login':
+                    automationStatus.textContent = 'Waiting for Login';
+                    automationStatus.style.display = 'inline-flex';
+                    stopAutomationBtn.disabled = false;
+                    updateBrowserState('Waiting for LinkedIn login...', 'https://www.linkedin.com/login');
+                    break;
+                case 'switching_to_headless':
+                    automationStatus.textContent = 'Switching to Headless';
+                    automationStatus.style.display = 'inline-flex';
+                    stopAutomationBtn.disabled = false;
+                    updateBrowserState('Switching browser to headless mode...', 'https://www.linkedin.com/feed');
+                    showAlert('info', 'Login successful! Switching browser to headless mode...');
+                    break;
+                case 'linkedin_logged_in':
+                    automationStatus.textContent = 'LinkedIn Connected';
+                    automationStatus.style.display = 'inline-flex';
+                    stopAutomationBtn.disabled = false;
+                    updateBrowserState('Successfully logged into LinkedIn!', 'https://www.linkedin.com/feed');
+                    updateCurrentAction(null);
+                    break;
+                case 'stopped':
+                    automationStatus.textContent = 'Stopped';
+                    automationStatus.style.display = 'inline-flex';
+                    startAutomationBtn.style.display = 'inline-flex';
+                    startAutomationBtn.disabled = false;
+                    startAutomationBtn.innerHTML = '<i class="bi bi-play-fill me-2"></i>Start Automation';
+                    stopAutomationBtn.style.display = 'inline-flex';
+                    stopAutomationBtn.disabled = true;
+                    stopAutomationBtn.innerHTML = '<i class="bi bi-stop-fill me-2"></i>Stop Automation';
+                    resetBrowserState();
+                    break;
+                case 'error':
+                    automationStatus.textContent = 'Error';
+                    automationStatus.style.display = 'inline-flex';
+                    startAutomationBtn.style.display = 'inline-flex';
+                    startAutomationBtn.disabled = false;
+                    startAutomationBtn.innerHTML = '<i class="bi bi-play-fill me-2"></i>Start Automation';
+                    stopAutomationBtn.style.display = 'inline-flex';
+                    stopAutomationBtn.disabled = true;
+                    stopAutomationBtn.innerHTML = '<i class="bi bi-stop-fill me-2"></i>Stop Automation';
+                    break;
+            }
+        }
+
+        function updateBrowserState(title, url) {
+            browserStateContainer.innerHTML = `
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0 me-3">
+                        <i class="bi bi-browser-chrome fs-2" style="color: rgba(79, 172, 254, 1);"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1" style="color: #ffffff;">${title}</h6>
+                        <p class="mb-0 text-muted small">
+                            <i class="bi bi-link-45deg me-1"></i>
+                            <a href="${url}" target="_blank" class="text-decoration-none">${url}</a>
+                        </p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function resetBrowserState() {
+            browserStateContainer.innerHTML = `
+                <div class="text-center text-muted py-4">
+                    <i class="bi bi-browser-chrome fs-1 d-block mb-3" style="color: rgba(255, 255, 255, 0.7);"></i>
+                    <p class="mb-0">Click "Start Automation" to launch the browser</p>
+                </div>
+            `;
+            document.getElementById('screenshotContainer').style.display = 'none';
+        }
+
+        function updateScreenshot(base64Screenshot, url, title, timestamp) {
+            const screenshotContainer = document.getElementById('screenshotContainer');
+            const screenshotImg = document.getElementById('browserScreenshot');
+            const timestampEl = document.getElementById('screenshotTimestamp');
+            const browserViewContent = document.getElementById('browserViewContent');
+            const browserViewChevron = document.getElementById('browserViewChevron');
+            const browserViewToggle = document.getElementById('browserViewToggle');
+            
+            if (base64Screenshot) {
+                screenshotImg.src = `data:image/png;base64,${base64Screenshot}`;
+                screenshotImg.alt = `Screenshot of ${title}`;
+                timestampEl.textContent = `Last updated: ${new Date(timestamp).toLocaleTimeString()}`;
+                screenshotContainer.style.display = 'block';
+                
+                if (browserViewContent.style.display === 'none') {
+                    browserViewContent.style.display = 'block';
+                }
+                browserViewChevron.classList.remove('bi-chevron-right');
+                browserViewChevron.classList.add('bi-chevron-down');
+                browserViewToggle.querySelector('span').textContent = 'Hide live browser view';
+            }
+        }
+
+        function updateCurrentAction(action) {
+            const actionBadge = document.getElementById('currentActionBadge');
+            if (action) {
+                const actionType = action.action || action.type || 'unknown';
+                const actionId = action.action_id || action.id || 'unknown';
+                const username = action.linkedin_profile_id || action.parameters?.username || 'N/A';
+                
+                actionBadge.textContent = `${actionType} • ${username} • ID ${actionId}`;
+                actionBadge.style.display = 'inline-flex';
+                
+                console.log('[Dashboard] Current action:', {
+                    type: actionType,
+                    id: actionId,
+                    username: username,
+                    parameters: action.parameters
+                });
+            } else {
+                actionBadge.textContent = '';
+                actionBadge.style.display = 'none';
+            }
+        }
+
+        socket.on('automation_status', (data) => {
+            console.log('Automation status update:', data);
+            updateAutomationUI(data.status);
+        });
+
+        socket.on('page_update', (data) => {
+            console.log('Page update:', data);
+            updateBrowserState(data.title, data.url);
+        });
+
+        socket.on('screenshot_update', (data) => {
+            updateScreenshot(data.screenshot, data.url, data.title, data.timestamp);
+        });
+
+        socket.on('action_update', (data) => {
+            updateCurrentAction(data.currentAction);
+        });
+
+        initializeKeepBrowser();
+        checkAuthStatus();
+    </script>
+</body>
+</html>
